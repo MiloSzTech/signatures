@@ -89,6 +89,8 @@ pub trait ParameterSet:
     const ALGORITHM_OID: pkcs8::ObjectIdentifier;
 }
 
+pub use common::Generate;
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -453,3 +453,31 @@ mod tests {
         assert!(SigningKey::<Shake128f>::try_from(incorrect_bytes).is_err());
     }
 }
+
+impl<P: ParameterSet> common::Generate for SigningKey<P> {
+    fn try_generate_from_rng<R: rand_core::TryCryptoRng + ?Sized>(
+        rng: &mut R,
+    ) -> Result<Self, R::Error> {
+        let mut seed = Seed::<P>::default();
+        rand_core::TryRng::try_fill_bytes(rng, &mut seed)?;
+        let key = Self::from_seed(&seed);
+        #[cfg(feature = "zeroize")]
+        zeroize::Zeroize::zeroize(&mut seed);
+        Ok(key)
+    }
+}
+
+#[cfg(test)]
+mod generate_tests {
+    use super::*;
+    use crate::Shake128f;
+    use common::Generate;
+    use signature::{Keypair, Signer, Verifier};
+
+    #[test]
+    fn generated_key_signs_and_verifies() {
+        let sk = SigningKey::<Shake128f>::generate_from_rng(&mut rand::rng());
+        let sig = sk.sign(b"hello");
+        assert!(sk.verifying_key().verify(b"hello", &sig).is_ok());
+    }
+}
