@@ -461,8 +461,6 @@ impl<P: ParameterSet> common::Generate for SigningKey<P> {
         let mut seed = Seed::<P>::default();
         rand_core::TryRng::try_fill_bytes(rng, &mut seed)?;
         let key = Self::from_seed(&seed);
-        #[cfg(feature = "zeroize")]
-        zeroize::Zeroize::zeroize(&mut seed);
         Ok(key)
     }
 }
